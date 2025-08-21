@@ -12,40 +12,59 @@ function Home() {
             const result = await axios.get(
                 `http://localhost:4001/trips?keywords=${query}`
             );
-            console.log("API result:", result.data); // ✅ ดูโครงสร้างที่ได้จริง
-
-            // ✅ ตรวจสอบว่าเป็น array เลย หรือหุ้มอยู่ใน object
-            if (Array.isArray(result.data)) {
-                setTrips(result.data);
-            } else if (result.data.trips && Array.isArray(result.data.trips)) {
-                setTrips(result.data.trips);
-            } else {
-                setTrips([]); // fallback กันพัง
+            console.log("API result:", result.data.data);
+            if (result.status === 200) {
+                setTrips(result.data.data)
             }
+
+
+            // // ✅ ตรวจสอบว่าเป็น array เลย หรือหุ้มอยู่ใน object
+            // if (Array.isArray(result.data)) {
+            //     setTrips(result.data);
+            // } else if (result.data.trips && Array.isArray(result.data.trips)) {
+            //     setTrips(result.data.trips);
+            // } else {
+            //     setTrips([]);
+            // }
         } catch (err) {
             console.error("Error fetching trips", err);
             setTrips([]);
         }
     };
 
+    // ✅ initial load
     useEffect(() => {
-        fetchTrips(); // initial load
+        fetchTrips();
     }, []);
+
+    // ✅ auto search: ทุกครั้งที่ keywords เปลี่ยน
+    useEffect(() => {
+        if (keywords !== "") {
+            fetchTrips(keywords);
+        } else {
+            fetchTrips();
+        }
+    }, [keywords]);
+    console.log("cat", trips)
 
     return (
         <div className="min-h-screen bg-gray-50 p-6">
-            <div className="max-w-5xl mx-auto">
-                <h1 className="text-3xl font-bold mb-6 text-blue-500 text-center">เที่ยวไหนดี</h1>
+            <div className="max-w-4xl mx-auto">
+                <h1 className="text-3xl font-bold mb-6 text-blue-500 text-center">
+                    เที่ยวไหนดี
+                </h1>
+
+                {/* ✅ พิมพ์แล้วค้นหาเลย */}
                 <SearchBar
                     keywords={keywords}
                     setKeywords={setKeywords}
-                    onSearch={() => fetchTrips(keywords)}
                 />
+
                 <div className="grid gap-6 mt-6">
                     {trips.length > 0 ? (
                         trips.map((trip) => (
                             <TripCard
-                                key={trip.eid || trip.id} // ✅ เผื่อ API ใช้ id
+                                key={trip.eid || trip.id}
                                 trip={trip}
                                 onTagClick={(tag) => {
                                     if (!keywords.includes(tag)) {
@@ -59,7 +78,9 @@ function Home() {
                             />
                         ))
                     ) : (
-                        <p className="text-gray-500">No trips found.</p>
+                        <p className="text-gray-500 text-center">
+                            ไม่พบผลลัพธ์การค้นหา
+                        </p>
                     )}
                 </div>
             </div>
